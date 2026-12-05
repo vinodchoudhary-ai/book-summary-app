@@ -141,6 +141,34 @@
    "languages": [
     "en"
    ]
+  },
+  {
+   "id": "good-strategy-bad-strategy",
+   "title": "Good Strategy Bad Strategy",
+   "author": "Richard Rumelt",
+   "category": "Business",
+   "minutes": 16,
+   "free": true,
+   "hook": "Why most 'strategies' are just goals and slogans, and the simple kernel of diagnosis, policy and action that real strategy needs.",
+   "color": "#BE123C",
+   "accent": "#FECDD3",
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "zero-to-one",
+   "title": "Zero to One",
+   "author": "Peter Thiel",
+   "category": "Business",
+   "minutes": 16,
+   "free": true,
+   "hook": "Why the best businesses create something new, avoid competition, start small and plan the future boldly.",
+   "color": "#0E7490",
+   "accent": "#A5F3FC",
+   "languages": [
+    "en"
+   ]
   }
  ]
 }
