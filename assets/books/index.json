@@ -169,6 +169,48 @@
    "languages": [
     "en"
    ]
+  },
+  {
+   "id": "the-art-of-war",
+   "title": "The Art of War",
+   "author": "Sun Tzu",
+   "category": "Strategy",
+   "minutes": 15,
+   "free": true,
+   "hook": "Ancient lessons on winning without fighting, knowing yourself and your rival, timing, and choosing battles wisely.",
+   "color": "#991B1B",
+   "accent": "#FECACA",
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "influence",
+   "title": "Influence",
+   "author": "Robert Cialdini",
+   "category": "Psychology",
+   "minutes": 15,
+   "free": true,
+   "hook": "The seven principles that make people say yes, how sellers and scammers use them, and how to protect yourself.",
+   "color": "#C026D3",
+   "accent": "#F5D0FE",
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "the-48-laws-of-power",
+   "title": "The 48 Laws of Power",
+   "author": "Robert Greene",
+   "category": "Psychology",
+   "minutes": 16,
+   "free": true,
+   "hook": "How power games work in offices and life, which lessons are useful, and how to spot manipulation and protect yourself.",
+   "color": "#1F2937",
+   "accent": "#FCD34D",
+   "languages": [
+    "en"
+   ]
   }
  ]
 }
