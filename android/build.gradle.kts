@@ -22,3 +22,13 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// Release lint ("lintVital") crashes inside some plugin modules (a lint bug
+// in JavaDocParser). It only checks plugin code we don't own, so skip it.
+subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) {
+            enabled = false
+        }
+    }
+}
