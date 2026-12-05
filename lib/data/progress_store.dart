@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../learn/flashcards.dart';
 import '../models/content_language.dart';
 
 /// Reading progress kept only on the phone (no account, no server),
@@ -99,6 +100,39 @@ class ProgressStore extends ChangeNotifier {
     await _prefs.setString('streakDay', today.toIso8601String());
     notifyListeners();
   }
+
+  // ---- Daily idea reminder (local notification, no server).
+  bool get reminderOn => _prefs.getBool('remind.on') ?? false;
+
+  /// Minutes after midnight; default 8:00 AM.
+  int get reminderMinutes => _prefs.getInt('remind.at') ?? 8 * 60;
+
+  Future<void> setReminder({required bool on, int? minutes}) async {
+    await _prefs.setBool('remind.on', on);
+    if (minutes != null) await _prefs.setInt('remind.at', minutes);
+    notifyListeners();
+  }
+
+  // ---- Flashcards (spaced repetition).
+  late final FlashcardStore flashcards = FlashcardStore(
+    _prefs,
+    clock: () => clock(),
+  );
+
+  Future<void> reviewCard(String cardId, Recall recall) async {
+    await flashcards.review(cardId, recall);
+    await _touchStreak();
+    notifyListeners();
+  }
+
+  /// Books the reader has opened or finished: their ideas become cards.
+  bool hasStarted(String bookId) =>
+      bookmark(bookId) != null || isFinished(bookId);
+
+  // ---- Name printed on learning-path certificates.
+  String get certificateName => _prefs.getString('cert.name') ?? '';
+  Future<void> setCertificateName(String v) =>
+      _prefs.setString('cert.name', v.trim());
 
   /// "Delete my data" in Settings.
   Future<void> clearAll() async {

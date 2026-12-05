@@ -8,6 +8,7 @@ import 'billing/billing_config.dart';
 import 'billing/entitlements.dart';
 import 'data/library.dart';
 import 'data/progress_store.dart';
+import 'learn/reminders.dart';
 import 'screens/home_screen.dart';
 import 'theme.dart';
 
@@ -26,10 +27,11 @@ Future<void> main() async {
           prefs: prefs,
         )
       : Entitlements.disabled();
+  final library = Library();
   final ads = AdsController(enabled: AdConfig.adsEnabled && AdConfig.supported);
   runApp(
     BookWormApp(
-      library: Library(),
+      library: library,
       progress: progress,
       entitlements: entitlements,
       ads: ads,
@@ -38,6 +40,8 @@ Future<void> main() async {
   // Talk to the store and ask for ad consent after the first frame.
   entitlements.start();
   ads.start();
+  // Keep the next two weeks of daily-idea reminders planned.
+  refreshReminders(library, progress).ignore();
 }
 
 class BookWormApp extends StatelessWidget {

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../learn/learning_paths.dart';
 import '../models/book.dart';
 import '../models/content_language.dart';
 
@@ -22,6 +23,12 @@ class Library {
         .toList();
     return _index!;
   }
+
+  List<LearningPath>? _paths;
+
+  /// Learning paths (assets/paths.json).
+  Future<List<LearningPath>> paths() async =>
+      _paths ??= await LearningPath.load(_bundle);
 
   Future<List<String>> categories() async {
     final all = await books();

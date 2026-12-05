@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
+import '../learn/reminders.dart';
 import '../legal.dart';
 import '../models/content_language.dart';
 import 'paywall_screen.dart';
@@ -104,7 +105,12 @@ class SettingsScreen extends StatelessWidget {
                   for (final l in ContentLanguage.values)
                     DropdownMenuItem(value: l, child: Text(l.label)),
                 ],
-                onChanged: (l) => l == null ? null : progress.setLanguage(l),
+                onChanged: (l) async {
+                  if (l == null) return;
+                  final library = AppScope.of(context).library;
+                  await progress.setLanguage(l);
+                  await refreshReminders(library, progress);
+                },
               ),
             ),
             SwitchListTile(
@@ -194,6 +200,11 @@ class SettingsScreen extends StatelessWidget {
     );
     if (ok == true) {
       await progress.clearAll();
+      await Reminders.instance.reschedule(
+        on: false,
+        minutes: 0,
+        pool: const [],
+      );
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,

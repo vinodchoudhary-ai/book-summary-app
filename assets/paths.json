@@ -1,0 +1,28 @@
+{
+  "paths": [
+    {
+      "id": "trading-mind",
+      "title": "Trading psychology in 5 books",
+      "blurb": "Control fear and greed, think in probabilities and follow your own rules.",
+      "books": ["trading-in-the-zone", "the-disciplined-trader", "the-psychology-of-money", "thinking-fast-and-slow", "how-to-make-money-in-stocks"]
+    },
+    {
+      "id": "better-habits",
+      "title": "Build habits that stick",
+      "blurb": "Small daily systems, deep focus and a calmer, stronger mind.",
+      "books": ["atomic-habits", "deep-work", "meditations"]
+    },
+    {
+      "id": "money-basics",
+      "title": "Money basics for life",
+      "blurb": "Saving, investing and a healthy relationship with money.",
+      "books": ["the-richest-man-in-babylon", "the-psychology-of-money", "the-intelligent-investor"]
+    },
+    {
+      "id": "strategy",
+      "title": "Think like a strategist",
+      "blurb": "Strategy, influence and power, explained with everyday examples.",
+      "books": ["good-strategy-bad-strategy", "zero-to-one", "the-art-of-war", "influence", "the-48-laws-of-power"]
+    }
+  ]
+}

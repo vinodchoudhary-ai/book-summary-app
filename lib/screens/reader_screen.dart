@@ -7,6 +7,7 @@ import '../data/progress_store.dart';
 import '../models/book.dart';
 import '../models/content_language.dart';
 import '../theme.dart';
+import 'quote_card_screen.dart';
 import 'paywall_screen.dart';
 import 'quiz_screen.dart';
 
@@ -229,6 +230,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 section: _sections[i],
                 fast: _fast,
                 color: book.color,
+                book: book,
                 footer: i == _sections.length - 1 ? _finishFooter() : null,
               ),
       ),
@@ -375,9 +377,11 @@ class _SectionView extends StatelessWidget {
     required this.section,
     required this.fast,
     required this.color,
+    required this.book,
     this.footer,
   });
 
+  final BookMeta book;
   final ReaderSection section;
   final bool fast;
   final Color color;
@@ -417,6 +421,15 @@ class _SectionView extends StatelessWidget {
             title: section.labels.takeaway,
             text: section.takeaway!,
             color: color,
+            onShare: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => QuoteCardScreen(
+                  book: book,
+                  ideaTitle: section.title,
+                  text: section.takeaway!,
+                ),
+              ),
+            ),
           ),
         if (section.action != null)
           _Card(
@@ -437,8 +450,10 @@ class _Card extends StatelessWidget {
     required this.title,
     required this.text,
     required this.color,
+    this.onShare,
   });
   final IconData icon;
+  final VoidCallback? onShare;
   final String title;
   final String text;
   final Color color;
@@ -459,10 +474,19 @@ class _Card extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: color),
             const SizedBox(width: 6),
-            Text(
-              title,
-              style: TextStyle(fontWeight: FontWeight.w700, color: color),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(fontWeight: FontWeight.w700, color: color),
+              ),
             ),
+            if (onShare != null)
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: 'Share as a card',
+                icon: Icon(Icons.share_outlined, size: 20, color: color),
+                onPressed: onShare,
+              ),
           ],
         ),
         const SizedBox(height: 6),

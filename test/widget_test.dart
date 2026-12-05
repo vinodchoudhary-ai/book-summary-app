@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:book_worm/data/library.dart';
+import 'package:book_worm/learn/idea_pool.dart';
 import 'package:book_worm/data/progress_store.dart';
 import 'package:book_worm/main.dart';
 import 'package:book_worm/models/book.dart';
 import 'package:book_worm/screens/speed_reader_screen.dart';
+import 'package:flutter/services.dart' show PlatformAssetBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -112,5 +114,42 @@ void main() {
       find.text('छोटे बदलाव मिलकर बड़े नतीजे देते हैं', skipOffstage: false),
       findsOneWidget,
     );
+  });
+
+  testWidgets('learn tab shows idea of the day, flashcards and paths', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({'bm.atomic-habits': 1});
+    final progress = await ProgressStore.open();
+    // Load every summary up front (real file reads) so the Learn tab,
+    // which needs all of them, opens straight away.
+    // A fresh asset bundle: the shared one may hold half-finished loads
+    // from the previous test.
+    final library = Library(bundle: PlatformAssetBundle());
+    await tester.runAsync(() async {
+      await allIdeas(library);
+      await library.paths();
+    });
+    await tester.pumpWidget(BookWormApp(library: library, progress: progress));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+    expect(find.text("TODAY'S 5-MINUTE IDEA"), findsOneWidget);
+    expect(find.text('10 to review today'), findsOneWidget);
+    expect(
+      find.text('Build habits that stick', skipOffstage: false),
+      findsOneWidget,
+    );
+    // Review one flashcard.
+    await tester.tap(find.text('Flashcards'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show answer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remembered'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 10'), findsOneWidget);
   });
 }

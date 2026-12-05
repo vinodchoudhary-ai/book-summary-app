@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../ads/ad_banner.dart';
+import 'learn/learn_screen.dart';
 import 'library_screen.dart';
 import 'my_books_screen.dart';
 import 'settings_screen.dart';
@@ -15,7 +16,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
 
-  static const _pages = [LibraryScreen(), MyBooksScreen(), SettingsScreen()];
+  static const _pages = [
+    LibraryScreen(),
+    LearnScreen(),
+    MyBooksScreen(),
+    SettingsScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +36,11 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icon(Icons.explore_outlined),
               selectedIcon: Icon(Icons.explore),
               label: 'Discover',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.school_outlined),
+              selectedIcon: Icon(Icons.school),
+              label: 'Learn',
             ),
             NavigationDestination(
               icon: Icon(Icons.bookmarks_outlined),

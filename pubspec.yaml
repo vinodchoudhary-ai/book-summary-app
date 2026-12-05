@@ -40,7 +40,10 @@ dependencies:
   url_launcher: ^6.3.3
   in_app_purchase: ^3.3.1
   google_mobile_ads: ^9.2.0
-
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
+  share_plus: ^13.3.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -64,6 +67,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/books/
+    - assets/paths.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:
