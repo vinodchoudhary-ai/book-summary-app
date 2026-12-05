@@ -32,7 +32,8 @@ class _SpeedReaderScreenState extends State<SpeedReaderScreen> {
     _init = true;
     _progress = AppScope.of(context).progress;
     _wpm = _progress.wpm;
-    _index = _progress.speedPosition(widget.summary.meta.id)
+    _index = _progress
+        .speedPosition(widget.summary.meta.id)
         .clamp(0, _words.isEmpty ? 0 : _words.length - 1);
     _progress.recordReading();
   }
@@ -106,7 +107,9 @@ class _SpeedReaderScreenState extends State<SpeedReaderScreen> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _playing ? _pause : _play,
-                child: Center(child: _FocusWord(word: word, color: color)),
+                child: Center(
+                  child: _FocusWord(word: word, color: color),
+                ),
               ),
             ),
             Text('$_wpm words per minute · about $minsLeft min left'),
@@ -171,9 +174,7 @@ class _FocusWord extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context)
-        .textTheme
-        .displaySmall!
+    final style = Theme.of(context).textTheme.displaySmall!
         .copyWith(fontWeight: FontWeight.w600, fontFamily: 'monospace');
     if (word.isEmpty) return const SizedBox.shrink();
     final f = focusIndex(word);
@@ -184,11 +185,17 @@ class _FocusWord extends StatelessWidget {
         const SizedBox(height: 6),
         FittedBox(
           child: RichText(
-            text: TextSpan(style: style, children: [
-              TextSpan(text: word.substring(0, f)),
-              TextSpan(text: word[f], style: TextStyle(color: color)),
-              TextSpan(text: word.substring(f + 1)),
-            ]),
+            text: TextSpan(
+              style: style,
+              children: [
+                TextSpan(text: word.substring(0, f)),
+                TextSpan(
+                  text: word[f],
+                  style: TextStyle(color: color),
+                ),
+                TextSpan(text: word.substring(f + 1)),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 6),

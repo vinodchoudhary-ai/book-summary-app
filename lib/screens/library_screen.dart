@@ -41,7 +41,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
           final categories = {for (final b in all) b.category}.toList();
           final q = _query.toLowerCase();
           final shown = all.where((b) {
-            final matchQ = q.isEmpty ||
+            final matchQ =
+                q.isEmpty ||
                 b.title.toLowerCase().contains(q) ||
                 b.author.toLowerCase().contains(q) ||
                 b.category.toLowerCase().contains(q);
@@ -49,7 +50,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
           }).toList();
           final featured = all.isEmpty
               ? null
-              : all[DateTime.now().difference(DateTime(2026)).inDays % all.length];
+              : all[DateTime.now().difference(DateTime(2026)).inDays %
+                    all.length];
 
           return CustomScrollView(
             slivers: [
@@ -62,21 +64,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(AppInfo.name,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineMedium!
-                                    .copyWith(fontWeight: FontWeight.w800)),
-                            Text(AppInfo.tagline,
-                                style: Theme.of(context).textTheme.bodyMedium),
+                            Text(
+                              AppInfo.name,
+                              style: Theme.of(context).textTheme.headlineMedium!
+                                  .copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            Text(
+                              AppInfo.tagline,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
                           ],
                         ),
                       ),
                       ListenableBuilder(
                         listenable: progress,
                         builder: (_, _) => Chip(
-                          avatar: const Icon(Icons.local_fire_department,
-                              color: Colors.deepOrange, size: 18),
+                          avatar: const Icon(
+                            Icons.local_fire_department,
+                            color: Colors.deepOrange,
+                            size: 18,
+                          ),
                           label: Text('${progress.streak} day streak'),
                         ),
                       ),
@@ -108,11 +115,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     children: [
-                      _chip('All', _category == null,
-                          () => setState(() => _category = null)),
+                      _chip(
+                        'All',
+                        _category == null,
+                        () => setState(() => _category = null),
+                      ),
                       for (final c in categories)
-                        _chip(c, _category == c,
-                            () => setState(() => _category = c)),
+                        _chip(
+                          c,
+                          _category == c,
+                          () => setState(() => _category = c),
+                        ),
                     ],
                   ),
                 ),
@@ -123,7 +136,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 padding: const EdgeInsets.all(16),
                 sliver: shown.isEmpty
                     ? const SliverToBoxAdapter(
-                        child: Center(child: Text('No books match your search.')))
+                        child: Center(
+                          child: Text('No books match your search.'),
+                        ),
+                      )
                     : SliverList.separated(
                         itemCount: shown.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -138,10 +154,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: ChoiceChip(
-            label: Text(label), selected: selected, onSelected: (_) => onTap()),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+    ),
+  );
 }
 
 class _Featured extends StatelessWidget {
@@ -167,18 +186,25 @@ class _Featured extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('BOOK OF THE DAY',
-                          style: Theme.of(context).textTheme.labelSmall!.copyWith(
-                              letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+                      Text(
+                        'BOOK OF THE DAY',
+                        style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                          letterSpacing: 1.2,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(height: 6),
-                      Text(book.title,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleLarge!
-                              .copyWith(fontWeight: FontWeight.w700)),
+                      Text(
+                        book.title,
+                        style: Theme.of(context).textTheme.titleLarge!
+                            .copyWith(fontWeight: FontWeight.w700),
+                      ),
                       const SizedBox(height: 6),
-                      Text(book.hook,
-                          maxLines: 3, overflow: TextOverflow.ellipsis),
+                      Text(
+                        book.hook,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
@@ -197,8 +223,10 @@ class BookTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = AppScope.of(context).progress;
+    final scope = AppScope.of(context);
+    final progress = scope.progress;
     final done = progress.isFinished(book.id);
+    final locked = !book.isFree && !scope.entitlements.isPremium;
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () => openBook(context, book),
@@ -211,11 +239,11 @@ class BookTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(book.title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium!
-                        .copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  book.title,
+                  style: Theme.of(context).textTheme.titleMedium!
+                      .copyWith(fontWeight: FontWeight.w700),
+                ),
                 Text(book.author, style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 4),
                 Text(book.hook, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -226,7 +254,9 @@ class BookTile extends StatelessWidget {
                   children: [
                     _meta(Icons.schedule, '${book.minutes} min'),
                     _meta(Icons.label_outline, book.category),
-                    if (book.isFree) _meta(Icons.lock_open, 'Free'),
+                    if (book.isFree && scope.entitlements.enabled)
+                      _meta(Icons.lock_open, 'Free'),
+                    if (locked) _meta(Icons.workspace_premium, 'Premium'),
                     if (done) _meta(Icons.check_circle, 'Finished'),
                   ],
                 ),
@@ -239,13 +269,16 @@ class BookTile extends StatelessWidget {
   }
 
   Widget _meta(IconData icon, String text) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [Icon(icon, size: 14), const SizedBox(width: 3), Text(text, style: const TextStyle(fontSize: 12))],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 14),
+      const SizedBox(width: 3),
+      Text(text, style: const TextStyle(fontSize: 12)),
+    ],
+  );
 }
 
 void openBook(BuildContext context, BookMeta book) {
-  Navigator.of(context).push(
-    MaterialPageRoute(builder: (_) => BookDetailScreen(book: book)),
-  );
+  Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => BookDetailScreen(book: book)));
 }

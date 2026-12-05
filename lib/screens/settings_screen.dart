@@ -3,7 +3,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
 import '../legal.dart';
+import 'paywall_screen.dart';
 import '../theme.dart';
+import '../billing/billing_config.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -11,20 +13,56 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = AppScope.of(context).progress;
+    final ent = AppScope.of(context).entitlements;
     return SafeArea(
       child: ListenableBuilder(
-        listenable: progress,
+        listenable: Listenable.merge([progress, ent]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.symmetric(vertical: 16),
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text('Settings',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineMedium!
-                      .copyWith(fontWeight: FontWeight.w800)),
+              child: Text(
+                'Settings',
+                style: Theme.of(context).textTheme.headlineMedium!
+                    .copyWith(fontWeight: FontWeight.w800),
+              ),
             ),
+            if (ent.enabled) ...[
+              const _Header('Subscription'),
+              ListTile(
+                leading: const Icon(Icons.workspace_premium),
+                title: Text(
+                  ent.isPremium ? 'Premium is active' : 'Get Premium',
+                ),
+                subtitle: Text(
+                  ent.isPremium
+                      ? (ent.activeProduct == BillingConfig.yearlyId
+                            ? 'Yearly plan'
+                            : 'Monthly plan')
+                      : 'Unlock every summary',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: ent.isPremium
+                    ? () => openManageSubscription(ent.activeProduct)
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const PaywallScreen(),
+                        ),
+                      ),
+              ),
+              if (ent.isPremium)
+                ListTile(
+                  leading: const Icon(Icons.manage_accounts_outlined),
+                  title: const Text('Manage or cancel subscription'),
+                  onTap: () => openManageSubscription(ent.activeProduct),
+                ),
+              ListTile(
+                leading: const Icon(Icons.restore),
+                title: const Text('Restore purchases'),
+                onTap: ent.refresh,
+              ),
+            ],
             const _Header('Reading'),
             SwitchListTile(
               title: const Text('Dark mode'),
@@ -64,21 +102,24 @@ class SettingsScreen extends StatelessWidget {
                 leading: Icon(page.icon),
                 title: Text(page.title),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => LegalScreen(page: page))),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => LegalScreen(page: page)),
+                ),
               ),
             ListTile(
               leading: const Icon(Icons.mail_outline),
               title: const Text('Contact and copyright requests'),
               subtitle: const Text(AppInfo.supportEmail),
-              onTap: () => launchUrl(Uri.parse('mailto:${AppInfo.supportEmail}')),
+              onTap: () =>
+                  launchUrl(Uri.parse('mailto:${AppInfo.supportEmail}')),
             ),
             const _Header('Your data'),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: Colors.red),
               title: const Text('Delete my data'),
               subtitle: const Text(
-                  'Removes bookmarks, saved books, streak and quiz results from this phone.'),
+                'Removes bookmarks, saved books, streak and quiz results from this phone.',
+              ),
               onTap: () => _confirmDelete(context),
             ),
             const SizedBox(height: 24),
@@ -98,19 +139,22 @@ class SettingsScreen extends StatelessWidget {
         content: const Text('This cannot be undone.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
     if (ok == true) {
       await progress.clearAll();
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Your data was deleted.')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Your data was deleted.')));
       }
     }
   }
@@ -122,13 +166,16 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
-        child: Text(text.toUpperCase(),
-            style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                letterSpacing: 1.1,
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w700)),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+    child: Text(
+      text.toUpperCase(),
+      style: Theme.of(context).textTheme.labelMedium!.copyWith(
+        letterSpacing: 1.1,
+        color: Theme.of(context).colorScheme.primary,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
 }
 
 class LegalScreen extends StatelessWidget {
@@ -137,16 +184,16 @@ class LegalScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(page.title)),
-        body: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            for (final p in page.body.trim().split('\n\n'))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(p, style: const TextStyle(fontSize: 15, height: 1.5)),
-              ),
-          ],
-        ),
-      );
+    appBar: AppBar(title: Text(page.title)),
+    body: ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        for (final p in page.body.trim().split('\n\n'))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(p, style: const TextStyle(fontSize: 15, height: 1.5)),
+          ),
+      ],
+    ),
+  );
 }

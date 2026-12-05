@@ -25,7 +25,11 @@ class BookCover extends StatelessWidget {
           colors: [book.color, Color.lerp(book.color, Colors.black, 0.35)!],
         ),
         boxShadow: const [
-          BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 4)),
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 8,
+            offset: Offset(0, 4),
+          ),
         ],
       ),
       padding: EdgeInsets.all(small ? 8 : 12),

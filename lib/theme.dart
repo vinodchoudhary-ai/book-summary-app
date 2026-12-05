@@ -20,8 +20,9 @@ ThemeData buildTheme(Brightness brightness) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor:
-        brightness == Brightness.light ? const Color(0xFFFBF8F3) : null,
+    scaffoldBackgroundColor: brightness == Brightness.light
+        ? const Color(0xFFFBF8F3)
+        : null,
     appBarTheme: const AppBarTheme(centerTitle: false),
     cardTheme: CardThemeData(
       elevation: 0,

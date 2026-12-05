@@ -27,29 +27,38 @@ class _MyBooksScreenState extends State<MyBooksScreen> {
       child: FutureBuilder<List<BookMeta>>(
         future: _books,
         builder: (context, snap) {
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
           return ListenableBuilder(
             listenable: progress,
             builder: (context, _) {
               final all = snap.data!;
               final reading = all
-                  .where((b) =>
-                      progress.bookmark(b.id) != null && !progress.isFinished(b.id))
+                  .where(
+                    (b) =>
+                        progress.bookmark(b.id) != null &&
+                        !progress.isFinished(b.id),
+                  )
                   .toList();
               final saved = all
                   .where((b) => progress.saved.contains(b.id))
                   .toList();
-              final finished = all.where((b) => progress.isFinished(b.id)).toList();
+              final finished = all
+                  .where((b) => progress.isFinished(b.id))
+                  .toList();
               return ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Text('My books',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineMedium!
-                          .copyWith(fontWeight: FontWeight.w800)),
+                  Text(
+                    'My books',
+                    style: Theme.of(context).textTheme.headlineMedium!
+                        .copyWith(fontWeight: FontWeight.w800),
+                  ),
                   const SizedBox(height: 4),
-                  Text('${finished.length} finished · ${progress.streak} day streak'),
+                  Text(
+                    '${finished.length} finished · ${progress.streak} day streak',
+                  ),
                   _section(context, 'Continue reading', reading),
                   _section(context, 'Saved', saved),
                   _section(context, 'Finished', finished),
@@ -78,11 +87,11 @@ class _MyBooksScreenState extends State<MyBooksScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 20),
-        Text(title,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium!
-                .copyWith(fontWeight: FontWeight.w700)),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium!
+              .copyWith(fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 10),
         for (final b in books)
           Padding(

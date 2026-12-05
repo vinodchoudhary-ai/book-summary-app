@@ -12,20 +12,31 @@ class LegalPage {
 
   const LegalPage(this.title, this.icon, this.body);
 
-  static const all = [about, privacy, terms, copyright];
+  static const all = [about, privacy, terms, refunds, copyright];
 
-  static const about = LegalPage('About these summaries', Icons.info_outline, '''
+  static const about = LegalPage(
+    'About these summaries',
+    Icons.info_outline,
+    '''
 ${AppInfo.name} explains the main ideas of popular non-fiction books in simple words, so you can learn faster and choose which books to read in full.
 
 Every summary is written by our team in our own words. We organise each one by idea, add our own examples and action steps, and quote the book only briefly, with credit.
 
 ${AppInfo.disclaimer}
-''');
+''',
+  );
 
-  static const privacy = LegalPage('Privacy policy', Icons.privacy_tip_outlined, '''
+  static const privacy = LegalPage(
+    'Privacy policy',
+    Icons.privacy_tip_outlined,
+    '''
 Last updated: DRAFT. Replace before launch.
 
 What we collect: this version of the app does not ask for your name, email or phone number. Your bookmarks, saved books, reading streak, quiz results and settings are stored only on your phone.
+
+Purchases: if you subscribe, Google Play or Apple handles the payment. We never see your card, UPI or bank details. The app keeps only your subscription status (active or not, and which plan) on your phone, and checks it with the store.
+
+Reminders: if you turn on the daily idea reminder, the notification is scheduled on your phone. No data leaves your device.
 
 What we do not do: we do not sell your data, show ads, or track you across other apps.
 
@@ -38,7 +49,8 @@ Age: the app is meant for people aged 18 and over.
 Contact and grievance officer: ${AppInfo.supportEmail}. We acknowledge complaints within 48 hours and resolve them within one month.
 
 This policy follows India's Digital Personal Data Protection Act, 2023. If we add accounts or subscriptions later, we will update this policy and ask for your consent before collecting any personal data.
-''');
+''',
+  );
 
   static const terms = LegalPage('Terms of use', Icons.description_outlined, '''
 Last updated: DRAFT. Replace before launch.
@@ -52,7 +64,30 @@ We work to keep summaries accurate, but they are short and cannot cover everythi
 These terms are governed by the laws of India.
 ''');
 
-  static const copyright = LegalPage('Copyright and takedown', Icons.copyright, '''
+  static const refunds = LegalPage(
+    'Subscriptions and refunds',
+    Icons.autorenew,
+    '''
+Last updated: DRAFT. Replace before launch.
+
+Premium is an auto-renewing subscription sold through Google Play or the Apple App Store. The price, billing period and any free trial are shown on the store's payment screen before you confirm.
+
+Renewal: your subscription renews automatically at the end of each period unless you cancel at least 24 hours before the renewal date. Your bank or UPI app may also send a notice before each auto-debit.
+
+Cancelling: open Settings, then Manage subscription, or go to Google Play > Payments and subscriptions, or your Apple ID > Subscriptions. Cancelling takes effect at the end of the current paid period, and you keep Premium until then.
+
+Free trials: if you cancel before a free trial ends, you are not charged.
+
+Refunds: Google Play refunds most purchases requested within 48 hours. After that, and for Apple purchases, request a refund from the store. For duplicate charges or billing errors, email ${AppInfo.supportEmail} and we will help.
+
+Failed payments: if a renewal payment fails, the store retries for a short period and you keep access during that time.
+''',
+  );
+
+  static const copyright = LegalPage(
+    'Copyright and takedown',
+    Icons.copyright,
+    '''
 We respect authors and publishers. Our summaries explain ideas in our own words and point readers to the full book.
 
 If you own the rights to a book and have a concern about our summary of it, email ${AppInfo.supportEmail} with:
@@ -63,5 +98,6 @@ If you own the rights to a book and have a concern about our summary of it, emai
 We reply within 48 hours and, where the concern is reasonable, remove or change the summary within 7 days.
 
 We also welcome authors and publishers who want to work with us on official summaries.
-''');
+''',
+  );
 }

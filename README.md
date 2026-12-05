@@ -47,7 +47,7 @@ section. It also checks that the iPhone app compiles.
 - Choose the final app name: change `AppInfo` in `lib/theme.dart`, the Android
   label in `android/app/src/main/AndroidManifest.xml` and the iOS display name
   in `ios/Runner/Info.plist`.
-- Change the app id `com.moneymadesimple.book_worm` if the brand changes.
+- The app id is `com.bookwormsummaries.app` (Android and iOS). It can never change after the first store upload, so confirm it before then.
 - Replace the support email and website in `lib/theme.dart`.
 - Replace the DRAFT legal text in `lib/legal.dart` after a lawyer review, and
   publish the same pages on the website.

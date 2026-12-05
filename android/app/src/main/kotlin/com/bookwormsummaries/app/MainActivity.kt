@@ -1,4 +1,4 @@
-package com.moneymadesimple.book_worm
+package com.bookwormsummaries.app
 
 import io.flutter.embedding.android.FlutterActivity
 

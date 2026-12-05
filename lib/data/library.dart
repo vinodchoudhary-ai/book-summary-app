@@ -25,14 +25,20 @@ class Library {
   Future<List<String>> categories() async {
     final all = await books();
     final seen = <String>{};
-    return [for (final b in all) if (seen.add(b.category)) b.category];
+    return [
+      for (final b in all)
+        if (seen.add(b.category)) b.category,
+    ];
   }
 
   Future<BookSummary> summary(BookMeta meta) async {
     final cached = _cache[meta.id];
     if (cached != null) return cached;
     final raw = await _bundle.loadString('assets/books/${meta.id}.json');
-    final s = BookSummary.fromJson(meta, jsonDecode(raw) as Map<String, dynamic>);
+    final s = BookSummary.fromJson(
+      meta,
+      jsonDecode(raw) as Map<String, dynamic>,
+    );
     _cache[meta.id] = s;
     return s;
   }

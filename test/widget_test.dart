@@ -18,9 +18,10 @@ void main() {
       final meta = BookMeta.fromJson(raw as Map<String, dynamic>);
       test('${meta.id} follows the summary rules', () {
         final s = BookSummary.fromJson(
-            meta,
-            jsonDecode(File('assets/books/${meta.id}.json').readAsStringSync())
-                as Map<String, dynamic>);
+          meta,
+          jsonDecode(File('assets/books/${meta.id}.json').readAsStringSync())
+              as Map<String, dynamic>,
+        );
         // Safe format: 3,000 to 4,000 words, organised as key ideas.
         expect(s.wordCount, inInclusiveRange(3000, 4000));
         expect(s.ideas.length, inInclusiveRange(6, 12));
@@ -75,7 +76,9 @@ void main() {
   testWidgets('library shows the book and opens its page', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final progress = await ProgressStore.open();
-    await tester.pumpWidget(BookWormApp(library: Library(), progress: progress));
+    await tester.pumpWidget(
+      BookWormApp(library: Library(), progress: progress),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Atomic Habits'), findsWidgets);
     await tester.tap(find.text('Atomic Habits').last);

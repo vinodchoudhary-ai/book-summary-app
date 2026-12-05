@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../data/progress_store.dart';
 import '../models/book.dart';
 import '../theme.dart';
+import 'paywall_screen.dart';
 import 'quiz_screen.dart';
 
 /// One page of the reader: the intro, a key idea, or the closing.
@@ -15,25 +16,34 @@ class ReaderSection {
   final String? takeaway;
   final String? action;
 
-  const ReaderSection(this.label, this.title, this.paragraphs,
-      {this.takeaway, this.action});
+  const ReaderSection(
+    this.label,
+    this.title,
+    this.paragraphs, {
+    this.takeaway,
+    this.action,
+  });
 
   String get speakText => [
-        title,
-        ...paragraphs,
-        if (takeaway != null) 'Key takeaway. $takeaway',
-        if (action != null) 'Try this. $action',
-      ].join('\n');
+    title,
+    ...paragraphs,
+    if (takeaway != null) 'Key takeaway. $takeaway',
+    if (action != null) 'Try this. $action',
+  ].join('\n');
 }
 
 List<ReaderSection> sectionsOf(BookSummary s) => [
-      ReaderSection('Introduction', s.meta.title, [s.intro]),
-      for (var i = 0; i < s.ideas.length; i++)
-        ReaderSection('Key idea ${i + 1} of ${s.ideas.length}', s.ideas[i].title,
-            s.ideas[i].paragraphs,
-            takeaway: s.ideas[i].takeaway, action: s.ideas[i].action),
-      ReaderSection('Final thoughts', 'Putting it together', [s.closing]),
-    ];
+  ReaderSection('Introduction', s.meta.title, [s.intro]),
+  for (var i = 0; i < s.ideas.length; i++)
+    ReaderSection(
+      'Key idea ${i + 1} of ${s.ideas.length}',
+      s.ideas[i].title,
+      s.ideas[i].paragraphs,
+      takeaway: s.ideas[i].takeaway,
+      action: s.ideas[i].action,
+    ),
+  ReaderSection('Final thoughts', 'Putting it together', [s.closing]),
+];
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
@@ -90,7 +100,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
       } else {
         await _tts.setLanguage('en-US');
       }
-    } catch (_) {/* language list not available on every platform */}
+    } catch (_) {
+      /* language list not available on every platform */
+    }
     await _tts.setSpeechRate(_progress.speechRate);
     _tts.setCompletionHandler(_onSpoken);
     if (widget.autoListen) _toggleListen();
@@ -100,7 +112,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (!_listening || !mounted) return;
     if (_page < _sections.length - 1) {
       _pages.nextPage(
-          duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
       // _onPageChanged speaks the next page.
     } else {
       setState(() => _listening = false);
@@ -118,10 +132,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Future<void> _speakCurrent() async {
+    if (_isLocked(_page)) {
+      await _tts.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
     final s = _sections[_page];
     final text = _fast
-        ? [s.title, if (s.takeaway != null) s.takeaway!, if (s.action != null) s.action!]
-            .join('\n')
+        ? [
+            s.title,
+            if (s.takeaway != null) s.takeaway!,
+            if (s.action != null) s.action!,
+          ].join('\n')
         : s.speakText;
     await _tts.stop();
     await _tts.speak(text);
@@ -172,12 +194,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
         controller: _pages,
         itemCount: _sections.length,
         onPageChanged: _onPageChanged,
-        itemBuilder: (context, i) => _SectionView(
-          section: _sections[i],
-          fast: _fast,
-          color: book.color,
-          footer: i == _sections.length - 1 ? _finishFooter() : null,
-        ),
+        itemBuilder: (context, i) => _isLocked(i)
+            ? _LockedView(color: book.color)
+            : _SectionView(
+                section: _sections[i],
+                fast: _fast,
+                color: book.color,
+                footer: i == _sections.length - 1 ? _finishFooter() : null,
+              ),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -191,7 +215,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     ? null
                     : () => _pages.previousPage(
                         duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOut),
+                        curve: Curves.easeOut,
+                      ),
               ),
               Expanded(
                 child: SegmentedButton<bool>(
@@ -216,7 +241,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     ? null
                     : () => _pages.nextPage(
                         duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOut),
+                        curve: Curves.easeOut,
+                      ),
               ),
             ],
           ),
@@ -225,21 +251,33 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  /// Page i is locked when the book is premium, the user is not, and the
+  /// page is past the free preview (intro + first ideas).
+  bool _isLocked(int page) {
+    final ent = AppScope.of(context).entitlements;
+    return !ent.canRead(
+      bookIsFree: widget.summary.meta.isFree,
+      ideaIndex: page - 1,
+    );
+  }
+
   Widget _finishFooter() => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            icon: const Icon(Icons.quiz),
-            label: const Text('Take the quiz to finish this book'),
-            onPressed: () => Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => QuizScreen(summary: widget.summary)),
-            ),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SizedBox(height: 24),
+      FilledButton.icon(
+        icon: const Icon(Icons.quiz),
+        label: const Text('Take the quiz to finish this book'),
+        onPressed: () => Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => QuizScreen(summary: widget.summary),
           ),
-          const SizedBox(height: 16),
-          Text(AppInfo.disclaimer, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      );
+        ),
+      ),
+      const SizedBox(height: 16),
+      Text(AppInfo.disclaimer, style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
 
   void _showContents() {
     showModalBottomSheet(
@@ -270,28 +308,31 @@ class _ReaderScreenState extends State<ReaderScreen> {
       builder: (_) => StatefulBuilder(
         builder: (context, setLocal) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Text size'),
-            Slider(
-              min: 0.85,
-              max: 1.6,
-              divisions: 15,
-              value: _progress.textScale,
-              label: '${(_progress.textScale * 100).round()}%',
-              onChanged: (v) {
-                _progress.setTextScale(v);
-                setLocal(() {});
-              },
-            ),
-            SwitchListTile(
-              title: const Text('Dark mode'),
-              value: _progress.darkMode,
-              onChanged: (v) {
-                _progress.setDarkMode(v);
-                setLocal(() {});
-              },
-            ),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Text size'),
+              Slider(
+                min: 0.85,
+                max: 1.6,
+                divisions: 15,
+                value: _progress.textScale,
+                label: '${(_progress.textScale * 100).round()}%',
+                onChanged: (v) {
+                  _progress.setTextScale(v);
+                  setLocal(() {});
+                },
+              ),
+              SwitchListTile(
+                title: const Text('Dark mode'),
+                value: _progress.darkMode,
+                onChanged: (v) {
+                  _progress.setDarkMode(v);
+                  setLocal(() {});
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -318,15 +359,20 @@ class _SectionView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 40),
       children: [
-        Text(section.label.toUpperCase(),
-            style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                color: color, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
+        Text(
+          section.label.toUpperCase(),
+          style: Theme.of(context).textTheme.labelMedium!.copyWith(
+            color: color,
+            letterSpacing: 1.1,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         const SizedBox(height: 8),
-        Text(section.title,
-            style: Theme.of(context)
-                .textTheme
-                .headlineSmall!
-                .copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          section.title,
+          style: Theme.of(context).textTheme.headlineSmall!
+              .copyWith(fontWeight: FontWeight.w800),
+        ),
         const SizedBox(height: 16),
         if (showBody)
           for (final p in section.paragraphs)
@@ -336,16 +382,18 @@ class _SectionView extends StatelessWidget {
             ),
         if (section.takeaway != null)
           _Card(
-              icon: Icons.lightbulb_outline,
-              title: 'Key takeaway',
-              text: section.takeaway!,
-              color: color),
+            icon: Icons.lightbulb_outline,
+            title: 'Key takeaway',
+            text: section.takeaway!,
+            color: color,
+          ),
         if (section.action != null)
           _Card(
-              icon: Icons.task_alt,
-              title: 'Try this',
-              text: section.action!,
-              color: color),
+            icon: Icons.task_alt,
+            title: 'Try this',
+            text: section.action!,
+            color: color,
+          ),
         ?footer,
       ],
     );
@@ -353,11 +401,12 @@ class _SectionView extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card(
-      {required this.icon,
-      required this.title,
-      required this.text,
-      required this.color});
+  const _Card({
+    required this.icon,
+    required this.title,
+    required this.text,
+    required this.color,
+  });
   final IconData icon;
   final String title;
   final String text;
@@ -365,22 +414,65 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 6, bottom: 10),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(14),
-          border: Border(left: BorderSide(color: color, width: 4)),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
+    margin: const EdgeInsets.only(top: 6, bottom: 10),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(14),
+      border: Border(left: BorderSide(color: color, width: 4)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
             Icon(icon, size: 18, color: color),
             const SizedBox(width: 6),
-            Text(title,
-                style: TextStyle(fontWeight: FontWeight.w700, color: color)),
-          ]),
-          const SizedBox(height: 6),
-          Text(text, style: readingStyle(context).copyWith(fontSize: 16)),
-        ]),
-      );
+            Text(
+              title,
+              style: TextStyle(fontWeight: FontWeight.w700, color: color),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(text, style: readingStyle(context).copyWith(fontSize: 16)),
+      ],
+    ),
+  );
+}
+
+class _LockedView extends StatelessWidget {
+  const _LockedView({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.workspace_premium, size: 56, color: color),
+          const SizedBox(height: 12),
+          Text(
+            'The free preview ends here',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge!
+                .copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Get Premium to read the rest of this summary and every other book.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const PaywallScreen())),
+            child: const Text('See Premium plans'),
+          ),
+        ],
+      ),
+    ),
+  );
 }

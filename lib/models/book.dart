@@ -25,16 +25,16 @@ class BookMeta {
   });
 
   factory BookMeta.fromJson(Map<String, dynamic> j) => BookMeta(
-        id: j['id'] as String,
-        title: j['title'] as String,
-        author: j['author'] as String,
-        category: j['category'] as String,
-        minutes: (j['minutes'] as num).toInt(),
-        hook: j['hook'] as String,
-        color: parseHex(j['color'] as String),
-        accent: parseHex(j['accent'] as String),
-        isFree: (j['free'] as bool?) ?? false,
-      );
+    id: j['id'] as String,
+    title: j['title'] as String,
+    author: j['author'] as String,
+    category: j['category'] as String,
+    minutes: (j['minutes'] as num).toInt(),
+    hook: j['hook'] as String,
+    color: parseHex(j['color'] as String),
+    accent: parseHex(j['accent'] as String),
+    isFree: (j['free'] as bool?) ?? false,
+  );
 }
 
 /// A key idea inside a summary.
@@ -52,11 +52,11 @@ class KeyIdea {
   });
 
   factory KeyIdea.fromJson(Map<String, dynamic> j) => KeyIdea(
-        title: j['title'] as String,
-        paragraphs: (j['body'] as List).cast<String>(),
-        takeaway: j['takeaway'] as String,
-        action: j['action'] as String,
-      );
+    title: j['title'] as String,
+    paragraphs: (j['body'] as List).cast<String>(),
+    takeaway: j['takeaway'] as String,
+    action: j['action'] as String,
+  );
 
   /// All readable text of this idea, in reading order.
   String get fullText => [title, ...paragraphs, takeaway, action].join('\n\n');
@@ -74,10 +74,10 @@ class QuizQuestion {
   });
 
   factory QuizQuestion.fromJson(Map<String, dynamic> j) => QuizQuestion(
-        question: j['q'] as String,
-        options: (j['options'] as List).cast<String>(),
-        answer: (j['answer'] as num).toInt(),
-      );
+    question: j['q'] as String,
+    options: (j['options'] as List).cast<String>(),
+    answer: (j['answer'] as num).toInt(),
+  );
 }
 
 /// A full summary (assets/books/ID.json).
@@ -116,10 +116,10 @@ class BookSummary {
 
   /// Every word in reading order, used by the speed reader.
   List<String> get allWords => [
-        intro,
-        ...ideas.map((i) => i.fullText),
-        closing,
-      ].join(' ').split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    intro,
+    ...ideas.map((i) => i.fullText),
+    closing,
+  ].join(' ').split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
 }
 
 Color parseHex(String hex) {
