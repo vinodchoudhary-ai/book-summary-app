@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/content_language.dart';
+
 /// Reading progress kept only on the phone (no account, no server),
 /// which keeps the free app almost free of personal data.
 class ProgressStore extends ChangeNotifier {
@@ -48,6 +50,14 @@ class ProgressStore extends ChangeNotifier {
   double get textScale => _prefs.getDouble('textScale') ?? 1.0;
   Future<void> setTextScale(double v) async {
     await _prefs.setDouble('textScale', v);
+    notifyListeners();
+  }
+
+  /// Preferred language for summaries (used when a book has it).
+  ContentLanguage get language =>
+      ContentLanguage.fromCode(_prefs.getString('lang'));
+  Future<void> setLanguage(ContentLanguage l) async {
+    await _prefs.setString('lang', l.code);
     notifyListeners();
   }
 

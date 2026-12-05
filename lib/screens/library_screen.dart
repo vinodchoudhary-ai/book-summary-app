@@ -257,6 +257,11 @@ class BookTile extends StatelessWidget {
                     if (book.isFree && scope.entitlements.enabled)
                       _meta(Icons.lock_open, 'Free'),
                     if (locked) _meta(Icons.workspace_premium, 'Premium'),
+                    if (book.languages.length > 1)
+                      _meta(
+                        Icons.translate,
+                        book.languages.map((l) => l.shortLabel).join(' · '),
+                      ),
                     if (done) _meta(Icons.check_circle, 'Finished'),
                   ],
                 ),
@@ -273,7 +278,13 @@ class BookTile extends StatelessWidget {
     children: [
       Icon(icon, size: 14),
       const SizedBox(width: 3),
-      Text(text, style: const TextStyle(fontSize: 12)),
+      Flexible(
+        child: Text(
+          text,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12),
+        ),
+      ),
     ],
   );
 }

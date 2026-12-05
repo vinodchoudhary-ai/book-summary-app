@@ -25,6 +25,9 @@ class _SpeedReaderScreenState extends State<SpeedReaderScreen> {
   bool _playing = false;
   bool _init = false;
 
+  String get _key =>
+      '${widget.summary.meta.id}${widget.summary.language.fileSuffix}';
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -33,7 +36,7 @@ class _SpeedReaderScreenState extends State<SpeedReaderScreen> {
     _progress = AppScope.of(context).progress;
     _wpm = _progress.wpm;
     _index = _progress
-        .speedPosition(widget.summary.meta.id)
+        .speedPosition(_key)
         .clamp(0, _words.isEmpty ? 0 : _words.length - 1);
     _progress.recordReading();
   }
@@ -73,18 +76,18 @@ class _SpeedReaderScreenState extends State<SpeedReaderScreen> {
   void _pause() {
     _timer?.cancel();
     setState(() => _playing = false);
-    _progress.setSpeedPosition(widget.summary.meta.id, _index);
+    _progress.setSpeedPosition(_key, _index);
   }
 
   void _jump(int delta) {
     setState(() => _index = (_index + delta).clamp(0, _words.length - 1));
-    _progress.setSpeedPosition(widget.summary.meta.id, _index);
+    _progress.setSpeedPosition(_key, _index);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _progress.setSpeedPosition(widget.summary.meta.id, _index);
+    _progress.setSpeedPosition(_key, _index);
     super.dispose();
   }
 

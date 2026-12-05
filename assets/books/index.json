@@ -9,7 +9,12 @@
    "free": true,
    "hook": "Why tiny daily habits beat big goals, and the four simple laws for building good habits and breaking bad ones.",
    "color": "#C2410C",
-   "accent": "#FDE68A"
+   "accent": "#FDE68A",
+   "languages": [
+    "en",
+    "hi",
+    "hinglish"
+   ]
   }
  ]
 }

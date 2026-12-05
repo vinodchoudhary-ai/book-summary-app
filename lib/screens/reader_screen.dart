@@ -5,6 +5,7 @@ import '../ads/ad_banner.dart';
 import '../app_scope.dart';
 import '../data/progress_store.dart';
 import '../models/book.dart';
+import '../models/content_language.dart';
 import '../theme.dart';
 import 'paywall_screen.dart';
 import 'quiz_screen.dart';
@@ -16,6 +17,7 @@ class ReaderSection {
   final List<String> paragraphs;
   final String? takeaway;
   final String? action;
+  final ReaderLabels labels;
 
   const ReaderSection(
     this.label,
@@ -23,28 +25,34 @@ class ReaderSection {
     this.paragraphs, {
     this.takeaway,
     this.action,
+    required this.labels,
   });
 
   String get speakText => [
     title,
     ...paragraphs,
-    if (takeaway != null) 'Key takeaway. $takeaway',
-    if (action != null) 'Try this. $action',
+    if (takeaway != null) '${labels.takeaway}. $takeaway',
+    if (action != null) '${labels.tryThis}. $action',
   ].join('\n');
 }
 
-List<ReaderSection> sectionsOf(BookSummary s) => [
-  ReaderSection('Introduction', s.meta.title, [s.intro]),
-  for (var i = 0; i < s.ideas.length; i++)
-    ReaderSection(
-      'Key idea ${i + 1} of ${s.ideas.length}',
-      s.ideas[i].title,
-      s.ideas[i].paragraphs,
-      takeaway: s.ideas[i].takeaway,
-      action: s.ideas[i].action,
-    ),
-  ReaderSection('Final thoughts', 'Putting it together', [s.closing]),
-];
+List<ReaderSection> sectionsOf(BookSummary s) {
+  final l = s.language.labels;
+  final n = s.ideas.length;
+  return [
+    ReaderSection(l.intro, s.meta.title, [s.intro], labels: l),
+    for (var i = 0; i < n; i++)
+      ReaderSection(
+        '${l.keyIdea} ${i + 1} ${l.of} $n',
+        s.ideas[i].title,
+        s.ideas[i].paragraphs,
+        takeaway: s.ideas[i].takeaway,
+        action: s.ideas[i].action,
+        labels: l,
+      ),
+    ReaderSection(l.finalThoughts, l.puttingTogether, [s.closing], labels: l),
+  ];
+}
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
@@ -74,6 +82,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _listening = false;
   bool _initDone = false;
 
+  /// The phone has no voice for this language (shown as a hint).
+  bool voiceMissing = false;
+
   String get _id => widget.summary.meta.id;
 
   @override
@@ -93,14 +104,21 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Future<void> _setupTts() async {
-    // Prefer an Indian English voice when the phone has one.
+    // Pick the voice for the summary's language (Hindi -> hi-IN, English
+    // and Hinglish -> en-IN), falling back when the phone lacks it.
+    final wanted = widget.summary.language.ttsLocale;
     try {
       final langs = await _tts.getLanguages;
-      if (langs is List && langs.contains('en-IN')) {
-        await _tts.setLanguage('en-IN');
-      } else {
-        await _tts.setLanguage('en-US');
-      }
+      final have = langs is List ? langs.map((e) => '$e').toSet() : <String>{};
+      final pick = [wanted, 'en-IN', 'en-US'].firstWhere(
+        (l) =>
+            have.isEmpty ||
+            have.contains(l) ||
+            have.contains(l.replaceAll('-', '_')),
+        orElse: () => 'en-US',
+      );
+      await _tts.setLanguage(pick);
+      voiceMissing = have.isNotEmpty && pick != wanted;
     } catch (_) {
       /* language list not available on every platform */
     }
@@ -128,6 +146,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
       setState(() => _listening = false);
     } else {
       setState(() => _listening = true);
+      if (voiceMissing && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Your phone has no voice for this language. Install '
+              'one in Settings > Text-to-speech (Google), then try again.',
+            ),
+          ),
+        );
+      }
       await _speakCurrent();
     }
   }
@@ -386,14 +414,14 @@ class _SectionView extends StatelessWidget {
         if (section.takeaway != null)
           _Card(
             icon: Icons.lightbulb_outline,
-            title: 'Key takeaway',
+            title: section.labels.takeaway,
             text: section.takeaway!,
             color: color,
           ),
         if (section.action != null)
           _Card(
             icon: Icons.task_alt,
-            title: 'Try this',
+            title: section.labels.tryThis,
             text: section.action!,
             color: color,
           ),

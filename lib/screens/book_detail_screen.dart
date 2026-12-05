@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../ads/ad_banner.dart';
 import '../app_scope.dart';
 import '../models/book.dart';
+import '../models/content_language.dart';
 import '../theme.dart';
 import '../widgets/book_cover.dart';
 import 'paywall_screen.dart';
@@ -21,11 +22,24 @@ class BookDetailScreen extends StatefulWidget {
 
 class _BookDetailScreenState extends State<BookDetailScreen> {
   Future<BookSummary>? _summary;
+  ContentLanguage? _lang;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _summary ??= AppScope.of(context).library.summary(widget.book);
+    if (_summary != null) return;
+    final preferred = AppScope.of(context).progress.language;
+    _load(
+      widget.book.languages.contains(preferred)
+          ? preferred
+          : ContentLanguage.en,
+    );
+  }
+
+  void _load(ContentLanguage lang) {
+    _lang = lang;
+    _summary = AppScope.of(context).library
+        .summary(widget.book, language: lang);
   }
 
   @override
@@ -99,6 +113,21 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
+                        if (book.languages.length > 1) ...[
+                          SegmentedButton<ContentLanguage>(
+                            showSelectedIcon: false,
+                            segments: [
+                              for (final l in book.languages)
+                                ButtonSegment(value: l, label: Text(l.label)),
+                            ],
+                            selected: {_lang ?? ContentLanguage.en},
+                            onSelectionChanged: (v) {
+                              setState(() => _load(v.first));
+                              progress.setLanguage(v.first);
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         Text(book.hook, style: readingStyle(context)),
                         const SizedBox(height: 20),
                         if (s == null)

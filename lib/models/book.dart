@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'content_language.dart';
+
 /// One entry in the library index (assets/books/index.json).
 class BookMeta {
   final String id;
@@ -12,6 +14,9 @@ class BookMeta {
   final Color accent;
   final bool isFree;
 
+  /// Languages this summary is available in (English always first).
+  final List<ContentLanguage> languages;
+
   const BookMeta({
     required this.id,
     required this.title,
@@ -22,6 +27,7 @@ class BookMeta {
     required this.color,
     required this.accent,
     required this.isFree,
+    this.languages = const [ContentLanguage.en],
   });
 
   factory BookMeta.fromJson(Map<String, dynamic> j) => BookMeta(
@@ -34,6 +40,9 @@ class BookMeta {
     color: parseHex(j['color'] as String),
     accent: parseHex(j['accent'] as String),
     isFree: (j['free'] as bool?) ?? false,
+    languages: ((j['languages'] as List?) ?? ['en'])
+        .map((c) => ContentLanguage.fromCode(c as String))
+        .toList(),
   );
 }
 
@@ -83,6 +92,7 @@ class QuizQuestion {
 /// A full summary (assets/books/ID.json).
 class BookSummary {
   final BookMeta meta;
+  final ContentLanguage language;
   final String intro;
   final List<KeyIdea> ideas;
   final String closing;
@@ -91,6 +101,7 @@ class BookSummary {
 
   const BookSummary({
     required this.meta,
+    this.language = ContentLanguage.en,
     required this.intro,
     required this.ideas,
     required this.closing,
@@ -98,19 +109,23 @@ class BookSummary {
     this.buyUrl,
   });
 
-  factory BookSummary.fromJson(BookMeta meta, Map<String, dynamic> j) =>
-      BookSummary(
-        meta: meta,
-        intro: j['intro'] as String,
-        ideas: (j['ideas'] as List)
-            .map((e) => KeyIdea.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        closing: j['closing'] as String,
-        quiz: (j['quiz'] as List)
-            .map((e) => QuizQuestion.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        buyUrl: j['buyUrl'] as String?,
-      );
+  factory BookSummary.fromJson(
+    BookMeta meta,
+    Map<String, dynamic> j, {
+    ContentLanguage language = ContentLanguage.en,
+  }) => BookSummary(
+    meta: meta,
+    language: language,
+    intro: j['intro'] as String,
+    ideas: (j['ideas'] as List)
+        .map((e) => KeyIdea.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    closing: j['closing'] as String,
+    quiz: (j['quiz'] as List)
+        .map((e) => QuizQuestion.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    buyUrl: j['buyUrl'] as String?,
+  );
 
   int get wordCount => allWords.length;
 

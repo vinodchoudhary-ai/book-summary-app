@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
 import '../legal.dart';
+import '../models/content_language.dart';
 import 'paywall_screen.dart';
 import '../theme.dart';
 import '../billing/billing_config.dart';
@@ -93,6 +94,19 @@ class SettingsScreen extends StatelessWidget {
                 ),
             ],
             const _Header('Reading'),
+            ListTile(
+              title: const Text('Summary language'),
+              subtitle: const Text('Used when a book is available in it'),
+              trailing: DropdownButton<ContentLanguage>(
+                value: progress.language,
+                underline: const SizedBox.shrink(),
+                items: [
+                  for (final l in ContentLanguage.values)
+                    DropdownMenuItem(value: l, child: Text(l.label)),
+                ],
+                onChanged: (l) => l == null ? null : progress.setLanguage(l),
+              ),
+            ),
             SwitchListTile(
               title: const Text('Dark mode'),
               value: progress.darkMode,

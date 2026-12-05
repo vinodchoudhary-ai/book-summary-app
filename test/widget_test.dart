@@ -1,3 +1,4 @@
+import 'dart:ui' show Size;
 import 'dart:convert';
 import 'dart:io';
 
@@ -26,6 +27,22 @@ void main() {
         expect(s.wordCount, inInclusiveRange(3000, 4000));
         expect(s.ideas.length, inInclusiveRange(6, 12));
         expect(s.quiz, hasLength(3));
+        // Every translation matches the English structure.
+        for (final lang in meta.languages.skip(1)) {
+          final t = BookSummary.fromJson(
+            meta,
+            jsonDecode(
+              File('assets/books/${meta.id}.${lang.code}.json')
+                  .readAsStringSync(),
+            ) as Map<String, dynamic>,
+          );
+          expect(t.ideas.length, s.ideas.length, reason: lang.code);
+          expect(t.quiz.length, s.quiz.length, reason: lang.code);
+          for (var i = 0; i < t.quiz.length; i++) {
+            expect(t.quiz[i].answer, s.quiz[i].answer, reason: lang.code);
+          }
+          expect(t.wordCount, inInclusiveRange(2500, 5000), reason: lang.code);
+        }
         for (final q in s.quiz) {
           expect(q.answer, inInclusiveRange(0, q.options.length - 1));
         }
@@ -74,6 +91,9 @@ void main() {
   });
 
   testWidgets('library shows the book and opens its page', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     final progress = await ProgressStore.open();
     await tester.pumpWidget(
@@ -85,5 +105,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('by James Clear'), findsOneWidget);
     expect(find.text('Speed read'), findsOneWidget);
+    // Switch to Hindi: the key ideas list changes language.
+    await tester.tap(find.text('हिंदी'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('छोटे बदलाव मिलकर बड़े नतीजे देते हैं', skipOffstage: false),
+      findsOneWidget,
+    );
   });
 }

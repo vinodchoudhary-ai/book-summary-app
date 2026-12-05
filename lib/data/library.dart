@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/book.dart';
+import '../models/content_language.dart';
 
 /// Loads summaries bundled with the app, so every book reads offline.
 class Library {
@@ -31,15 +32,23 @@ class Library {
     ];
   }
 
-  Future<BookSummary> summary(BookMeta meta) async {
-    final cached = _cache[meta.id];
+  Future<BookSummary> summary(
+    BookMeta meta, {
+    ContentLanguage language = ContentLanguage.en,
+  }) async {
+    final lang = meta.languages.contains(language)
+        ? language
+        : ContentLanguage.en;
+    final key = '${meta.id}${lang.fileSuffix}';
+    final cached = _cache[key];
     if (cached != null) return cached;
-    final raw = await _bundle.loadString('assets/books/${meta.id}.json');
+    final raw = await _bundle.loadString('assets/books/$key.json');
     final s = BookSummary.fromJson(
       meta,
       jsonDecode(raw) as Map<String, dynamic>,
+      language: lang,
     );
-    _cache[meta.id] = s;
+    _cache[key] = s;
     return s;
   }
 }
