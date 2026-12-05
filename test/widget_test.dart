@@ -7,7 +7,6 @@ import 'package:book_worm/main.dart';
 import 'package:book_worm/models/book.dart';
 import 'package:book_worm/screens/speed_reader_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
