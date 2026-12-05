@@ -71,6 +71,48 @@
    "languages": [
     "en"
    ]
+  },
+  {
+   "id": "how-to-make-money-in-stocks",
+   "title": "How to Make Money in Stocks",
+   "author": "William J. O'Neil",
+   "category": "Investing",
+   "minutes": 16,
+   "free": true,
+   "hook": "The CAN SLIM checklist for spotting growth leaders, when to buy, and the simple rule for cutting losses early.",
+   "color": "#B45309",
+   "accent": "#FDE68A",
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "deep-work",
+   "title": "Deep Work",
+   "author": "Cal Newport",
+   "category": "Productivity",
+   "minutes": 15,
+   "free": true,
+   "hook": "Why focused, distraction-free work is a superpower today, and simple rules to build it into your day.",
+   "color": "#334155",
+   "accent": "#CBD5E1",
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "meditations",
+   "title": "Meditations",
+   "author": "Marcus Aurelius",
+   "category": "Philosophy",
+   "minutes": 16,
+   "free": true,
+   "hook": "A Roman emperor's private notes on staying calm, fair and useful: Stoic ideas for a noisy modern life.",
+   "color": "#9A3412",
+   "accent": "#FED7AA",
+   "languages": [
+    "en"
+   ]
   }
  ]
 }
