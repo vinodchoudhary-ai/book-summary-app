@@ -15,6 +15,62 @@
     "hi",
     "hinglish"
    ]
+  },
+  {
+   "id": "trading-in-the-zone",
+   "title": "Trading in the Zone",
+   "author": "Mark Douglas",
+   "category": "Trading psychology",
+   "minutes": 15,
+   "free": true,
+   "hook": "Why a calm, probability-based mindset matters more than any strategy, and how to trade without fear or greed.",
+   "color": "#1D4ED8",
+   "accent": "#BFDBFE",
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "the-disciplined-trader",
+   "title": "The Disciplined Trader",
+   "author": "Mark Douglas",
+   "category": "Trading psychology",
+   "minutes": 15,
+   "free": true,
+   "hook": "Why the market's total freedom trips up smart people, and how to build your own rules, plan and self-discipline.",
+   "color": "#0F766E",
+   "accent": "#99F6E4",
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "the-psychology-of-money",
+   "title": "The Psychology of Money",
+   "author": "Morgan Housel",
+   "category": "Personal finance",
+   "minutes": 15,
+   "free": true,
+   "hook": "Why behaviour beats intelligence with money: luck, risk, compounding, knowing when you have enough, and the freedom savings buy.",
+   "color": "#15803D",
+   "accent": "#BBF7D0",
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "thinking-fast-and-slow",
+   "title": "Thinking, Fast and Slow",
+   "author": "Daniel Kahneman",
+   "category": "Psychology",
+   "minutes": 16,
+   "free": true,
+   "hook": "How your fast, automatic mind tricks you, from anchors and loss aversion to overconfidence, and when to slow down.",
+   "color": "#7C3AED",
+   "accent": "#DDD6FE",
+   "languages": [
+    "en"
+   ]
   }
  ]
 }
