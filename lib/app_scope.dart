@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'ads/ads_controller.dart';
 import 'billing/entitlements.dart';
 import 'data/library.dart';
 import 'data/progress_store.dart';
@@ -12,12 +13,14 @@ class AppScope extends InheritedWidget {
     required this.library,
     required this.progress,
     required this.entitlements,
+    required this.ads,
     required super.child,
   });
 
   final Library library;
   final ProgressStore progress;
   final Entitlements entitlements;
+  final AdsController ads;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
@@ -29,5 +32,6 @@ class AppScope extends InheritedWidget {
   bool updateShouldNotify(AppScope oldWidget) =>
       library != oldWidget.library ||
       progress != oldWidget.progress ||
-      entitlements != oldWidget.entitlements;
+      entitlements != oldWidget.entitlements ||
+      ads != oldWidget.ads;
 }

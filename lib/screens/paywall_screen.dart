@@ -34,7 +34,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
               if (mounted && Navigator.canPop(context)) Navigator.pop(context);
             });
           }
-          final products = ent.products;
+          final products = ent.plans;
           _selected ??=
               products
                   .where((p) => p.id == BillingConfig.yearlyId)

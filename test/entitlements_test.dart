@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:book_worm/ads/ad_config.dart';
 import 'package:book_worm/billing/billing_config.dart';
 import 'package:book_worm/billing/entitlements.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +21,14 @@ class FakeStore implements StoreGateway {
   Future<ProductDetailsResponse> queryProducts(Set<String> ids) async =>
       ProductDetailsResponse(
         productDetails: [
+          ProductDetails(
+            id: AdConfig.removeAdsProductId,
+            title: 'Remove ads',
+            description: '',
+            price: '₹249',
+            rawPrice: 249,
+            currencyCode: 'INR',
+          ),
           ProductDetails(
             id: BillingConfig.yearlyId,
             title: 'Yearly',
@@ -100,7 +109,7 @@ void main() {
   test('free user gets free books and a preview of the rest', () async {
     final e = await started();
     expect(e.isPremium, isFalse);
-    expect(e.products.first.id, BillingConfig.monthlyId); // cheapest first
+    expect(e.plans.first.id, BillingConfig.monthlyId); // cheapest first
     expect(e.canRead(bookIsFree: true, ideaIndex: 9), isTrue);
     expect(e.canRead(bookIsFree: false, ideaIndex: 0), isTrue);
     expect(
@@ -137,4 +146,27 @@ void main() {
     now = now.add(const Duration(days: 10));
     expect(e.isPremium, isFalse);
   });
+
+  test(
+    'ads only: remove-ads purchase makes the app ad-free for good',
+    () async {
+      final e = Entitlements(
+        enabled: false,
+        removeAdsEnabled: true,
+        store: store,
+        prefs: prefs,
+        clock: () => now,
+      );
+      await e.start();
+      expect(e.isPremium, isTrue); // no subscriptions: every book unlocked
+      expect(e.adFree, isFalse);
+      expect(e.plans, isEmpty);
+      await e.buy(e.removeAdsProduct!);
+      await Future<void>.delayed(Duration.zero);
+      expect(e.adFree, isTrue);
+      expect(store.completed, [AdConfig.removeAdsProductId]);
+      await e.refresh(settle: Duration.zero); // nothing restored: still ad-free
+      expect(e.adFree, isTrue);
+    },
+  );
 }

@@ -32,23 +32,25 @@ ${AppInfo.disclaimer}
     '''
 Last updated: DRAFT. Replace before launch.
 
-What we collect: this version of the app does not ask for your name, email or phone number. Your bookmarks, saved books, reading streak, quiz results and settings are stored only on your phone.
+Summary: we do not ask for your name, email or phone number. Your reading data stays on your phone. The free app shows ads from Google AdMob, and Google collects some device data to show them.
 
-Purchases: if you subscribe, Google Play or Apple handles the payment. We never see your card, UPI or bank details. The app keeps only your subscription status (active or not, and which plan) on your phone, and checks it with the store.
+What stays on your phone: bookmarks, saved books, reading streak, quiz results, flashcard progress and settings. We do not receive them.
+
+Ads (Google AdMob): the free version shows a small banner at the bottom of the screen. To show and measure ads, Google may collect your device's advertising ID, IP address (used for approximate location), device and app information, and how you interact with ads. Google uses this as described in its policy at https://policies.google.com/technologies/partner-sites. Where the law requires it, the app asks for your consent before personalised ads are shown, and you can change your choice any time in Settings > Ad privacy choices. You can also reset or delete your advertising ID in your phone's settings.
+
+Purchases: if you buy "Remove ads" or a subscription, Google Play or Apple handles the payment. We never see your card, UPI or bank details. The app keeps only your purchase status on your phone and checks it with the store.
 
 Reminders: if you turn on the daily idea reminder, the notification is scheduled on your phone. No data leaves your device.
 
-What we do not do: we do not sell your data, show ads, or track you across other apps.
+What we do not do: we do not sell your data, build profiles of you, or share your reading history.
 
-Read-aloud uses your phone's own text-to-speech engine. Links such as "Buy the full book" open in your browser, where that website's own privacy policy applies.
-
-Deleting your data: go to Settings, then Delete my data. Uninstalling the app also removes it.
+Deleting your data: go to Settings > Delete my data, or uninstall the app. To stop personalised ads, use Settings > Ad privacy choices or your phone's ad settings.
 
 Age: the app is meant for people aged 18 and over.
 
 Contact and grievance officer: ${AppInfo.supportEmail}. We acknowledge complaints within 48 hours and resolve them within one month.
 
-This policy follows India's Digital Personal Data Protection Act, 2023. If we add accounts or subscriptions later, we will update this policy and ask for your consent before collecting any personal data.
+This policy follows India's Digital Personal Data Protection Act, 2023 and its Rules.
 ''',
   );
 

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ads/ad_banner.dart';
 import '../app_scope.dart';
 import '../models/book.dart';
 import '../theme.dart';
@@ -34,6 +35,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     final ent = AppScope.of(context).entitlements;
     final locked = !book.isFree && !ent.isPremium;
     return Scaffold(
+      bottomNavigationBar: const WithAdBanner(),
       body: FutureBuilder<BookSummary>(
         future: _summary,
         builder: (context, snap) {

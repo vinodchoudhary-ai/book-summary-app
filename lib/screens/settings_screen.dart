@@ -14,9 +14,10 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = AppScope.of(context).progress;
     final ent = AppScope.of(context).entitlements;
+    final ads = AppScope.of(context).ads;
     return SafeArea(
       child: ListenableBuilder(
-        listenable: Listenable.merge([progress, ent]),
+        listenable: Listenable.merge([progress, ent, ads]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.symmetric(vertical: 16),
           children: [
@@ -57,11 +58,39 @@ class SettingsScreen extends StatelessWidget {
                   title: const Text('Manage or cancel subscription'),
                   onTap: () => openManageSubscription(ent.activeProduct),
                 ),
+            ],
+            if (ent.removeAdsEnabled || ent.enabled) ...[
+              const _Header('Ads and purchases'),
+              if (ent.removeAdsEnabled)
+                ListTile(
+                  leading: Icon(
+                    ent.adFree ? Icons.check_circle : Icons.block,
+                    color: ent.adFree ? Colors.green : null,
+                  ),
+                  title: Text(ent.adFree ? 'Ads removed' : 'Remove ads'),
+                  subtitle: Text(
+                    ent.adFree
+                        ? 'Thank you for supporting the app'
+                        : ent.removeAdsProduct == null
+                        ? 'One-time purchase (store not available right now)'
+                        : 'One-time purchase: ${ent.removeAdsProduct!.price}',
+                  ),
+                  onTap: ent.adFree || ent.removeAdsProduct == null
+                      ? null
+                      : () => ent.buy(ent.removeAdsProduct!),
+                ),
               ListTile(
                 leading: const Icon(Icons.restore),
                 title: const Text('Restore purchases'),
+                subtitle: const Text('Already paid on another phone? Tap here'),
                 onTap: ent.refresh,
               ),
+              if (ads.privacyOptionsRequired)
+                ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: const Text('Ad privacy choices'),
+                  onTap: ads.showPrivacyOptions,
+                ),
             ],
             const _Header('Reading'),
             SwitchListTile(

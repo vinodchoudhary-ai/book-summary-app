@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../ads/ad_banner.dart';
 import '../app_scope.dart';
 import '../data/progress_store.dart';
 import '../models/book.dart';
@@ -203,48 +204,50 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 footer: i == _sections.length - 1 ? _finishFooter() : null,
               ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Row(
-            children: [
-              IconButton(
-                tooltip: 'Previous',
-                icon: const Icon(Icons.chevron_left),
-                onPressed: _page == 0
-                    ? null
-                    : () => _pages.previousPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOut,
-                      ),
-              ),
-              Expanded(
-                child: SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: false, label: Text('Full')),
-                    ButtonSegment(value: true, label: Text('Fast')),
-                  ],
-                  selected: {_fast},
-                  onSelectionChanged: (v) => setState(() => _fast = v.first),
+      bottomNavigationBar: WithAdBanner(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Previous',
+                  icon: const Icon(Icons.chevron_left),
+                  onPressed: _page == 0
+                      ? null
+                      : () => _pages.previousPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                        ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              IconButton.filled(
-                tooltip: _listening ? 'Stop listening' : 'Listen',
-                icon: Icon(_listening ? Icons.stop : Icons.headphones),
-                onPressed: _toggleListen,
-              ),
-              IconButton(
-                tooltip: 'Next',
-                icon: const Icon(Icons.chevron_right),
-                onPressed: isLast
-                    ? null
-                    : () => _pages.nextPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOut,
-                      ),
-              ),
-            ],
+                Expanded(
+                  child: SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: false, label: Text('Full')),
+                      ButtonSegment(value: true, label: Text('Fast')),
+                    ],
+                    selected: {_fast},
+                    onSelectionChanged: (v) => setState(() => _fast = v.first),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  tooltip: _listening ? 'Stop listening' : 'Listen',
+                  icon: Icon(_listening ? Icons.stop : Icons.headphones),
+                  onPressed: _toggleListen,
+                ),
+                IconButton(
+                  tooltip: 'Next',
+                  icon: const Icon(Icons.chevron_right),
+                  onPressed: isLast
+                      ? null
+                      : () => _pages.nextPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

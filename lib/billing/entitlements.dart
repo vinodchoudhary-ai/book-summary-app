@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../ads/ad_config.dart';
 import 'billing_config.dart';
 
 /// Thin wrapper over the store plugin so the logic can be tested.
@@ -49,6 +50,7 @@ Future<bool> trustStore(PurchaseDetails purchase) async => true;
 class Entitlements extends ChangeNotifier {
   Entitlements({
     required this.enabled,
+    this.removeAdsEnabled = false,
     StoreGateway? store,
     SharedPreferences? prefs,
     PurchaseVerifier verifier = trustStore,
@@ -61,7 +63,11 @@ class Entitlements extends ChangeNotifier {
   /// Everything unlocked, no store calls (subscriptions switched off).
   Entitlements.disabled() : this(enabled: false);
 
+  /// Subscriptions on? While false every book is unlocked.
   final bool enabled;
+
+  /// Offer the one-time "Remove ads" purchase?
+  final bool removeAdsEnabled;
   final StoreGateway? _store;
   final SharedPreferences? _prefs;
   final PurchaseVerifier _verify;
@@ -77,6 +83,24 @@ class Entitlements extends ChangeNotifier {
   static const _kPremium = 'premium.active';
   static const _kChecked = 'premium.checkedAt';
   static const _kProduct = 'premium.product';
+  static const _kAdFree = 'ads.removed';
+
+  /// No ads: bought "Remove ads", or has a Premium subscription.
+  bool get adFree =>
+      (_prefs?.getBool(_kAdFree) ?? false) || (enabled && isPremium);
+
+  ProductDetails? get removeAdsProduct =>
+      products.where((p) => p.id == AdConfig.removeAdsProductId).firstOrNull;
+
+  /// Subscription plans only (not the remove-ads purchase).
+  List<ProductDetails> get plans => !enabled
+      ? const []
+      : products.where((p) => BillingConfig.productIds.contains(p.id)).toList();
+
+  Set<String> get _ids => {
+    if (enabled) ...BillingConfig.productIds,
+    if (removeAdsEnabled) AdConfig.removeAdsProductId,
+  };
 
   bool get isPremium {
     if (!enabled) return true;
@@ -94,7 +118,7 @@ class Entitlements extends ChangeNotifier {
       isPremium || bookIsFree || ideaIndex < BillingConfig.freePreviewIdeas;
 
   Future<void> start() async {
-    if (!enabled) return;
+    if (!enabled && !removeAdsEnabled) return;
     final store = _store!;
     _sub = store.purchaseStream.listen(
       _onPurchases,
@@ -108,7 +132,7 @@ class Entitlements extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    final resp = await store.queryProducts(BillingConfig.productIds);
+    final resp = await store.queryProducts(_ids);
     products = resp.productDetails
       ..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));
     await refresh();
@@ -117,12 +141,12 @@ class Entitlements extends ChangeNotifier {
   /// Re-checks the subscription with the store. If the store answers and
   /// reports no active subscription, Premium is switched off.
   Future<void> refresh({Duration settle = const Duration(seconds: 3)}) async {
-    if (!enabled || !storeAvailable) return;
+    if ((!enabled && !removeAdsEnabled) || !storeAvailable) return;
     _seenActivePurchase = false;
     try {
       await _store!.restore();
       await Future<void>.delayed(settle);
-      if (!_seenActivePurchase) await _setPremium(false);
+      if (enabled && !_seenActivePurchase) await _setPremium(false);
     } catch (e) {
       // Offline or store error: keep the cached state until the grace ends.
       lastError = '$e';
@@ -145,15 +169,20 @@ class Entitlements extends ChangeNotifier {
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final p in purchases) {
-      if (!BillingConfig.productIds.contains(p.productID)) continue;
+      if (!_ids.contains(p.productID)) continue;
+      final isRemoveAds = p.productID == AdConfig.removeAdsProductId;
       switch (p.status) {
         case PurchaseStatus.pending:
           busy = true;
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           if (await _verify(p)) {
-            _seenActivePurchase = true;
-            await _setPremium(true, product: p.productID);
+            if (isRemoveAds) {
+              await _prefs!.setBool(_kAdFree, true);
+            } else {
+              _seenActivePurchase = true;
+              await _setPremium(true, product: p.productID);
+            }
           } else {
             lastError = 'We could not confirm this purchase.';
           }

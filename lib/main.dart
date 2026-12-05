@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ads/ad_config.dart';
+import 'ads/ads_controller.dart';
 import 'app_scope.dart';
 import 'billing/billing_config.dart';
 import 'billing/entitlements.dart';
@@ -13,18 +15,29 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final progress = ProgressStore(prefs);
-  final entitlements = BillingConfig.subscriptionsEnabled
-      ? Entitlements(enabled: true, store: PluginStoreGateway(), prefs: prefs)
+  final useStore =
+      AdConfig.supported &&
+      (BillingConfig.subscriptionsEnabled || AdConfig.adsEnabled);
+  final entitlements = useStore
+      ? Entitlements(
+          enabled: BillingConfig.subscriptionsEnabled,
+          removeAdsEnabled: AdConfig.adsEnabled,
+          store: PluginStoreGateway(),
+          prefs: prefs,
+        )
       : Entitlements.disabled();
+  final ads = AdsController(enabled: AdConfig.adsEnabled && AdConfig.supported);
   runApp(
     BookWormApp(
       library: Library(),
       progress: progress,
       entitlements: entitlements,
+      ads: ads,
     ),
   );
-  // Talk to the store after the first frame so start-up stays fast.
+  // Talk to the store and ask for ad consent after the first frame.
   entitlements.start();
+  ads.start();
 }
 
 class BookWormApp extends StatelessWidget {
@@ -33,21 +46,24 @@ class BookWormApp extends StatelessWidget {
     required this.library,
     required this.progress,
     Entitlements? entitlements,
-  }) : entitlements = entitlements ?? Entitlements.disabled();
+    AdsController? ads,
+  }) : entitlements = entitlements ?? Entitlements.disabled(),
+       ads = ads ?? AdsController(enabled: false);
 
   final Library library;
   final ProgressStore progress;
   final Entitlements entitlements;
+  final AdsController ads;
 
   @override
   Widget build(BuildContext context) {
-    final ent = entitlements;
     return AppScope(
       library: library,
       progress: progress,
-      entitlements: ent,
+      entitlements: entitlements,
+      ads: ads,
       child: ListenableBuilder(
-        listenable: Listenable.merge([progress, ent]),
+        listenable: Listenable.merge([progress, entitlements]),
         builder: (context, _) => MaterialApp(
           title: AppInfo.name,
           debugShowCheckedModeBanner: false,
