@@ -113,6 +113,34 @@
    "languages": [
     "en"
    ]
+  },
+  {
+   "id": "the-richest-man-in-babylon",
+   "title": "The Richest Man in Babylon",
+   "author": "George S. Clason",
+   "category": "Personal finance",
+   "minutes": 15,
+   "free": true,
+   "hook": "Timeless money rules told as simple stories: pay yourself first, control spending, make money work and stay out of debt.",
+   "color": "#A16207",
+   "accent": "#FEF08A",
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "the-intelligent-investor",
+   "title": "The Intelligent Investor",
+   "author": "Benjamin Graham",
+   "category": "Investing",
+   "minutes": 16,
+   "free": true,
+   "hook": "Mr. Market, margin of safety and the calm, businesslike way to invest that taught Warren Buffett.",
+   "color": "#1E3A8A",
+   "accent": "#BFDBFE",
+   "languages": [
+    "en"
+   ]
   }
  ]
 }
