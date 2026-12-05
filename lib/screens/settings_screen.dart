@@ -1,0 +1,152 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../app_scope.dart';
+import '../legal.dart';
+import '../theme.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = AppScope.of(context).progress;
+    return SafeArea(
+      child: ListenableBuilder(
+        listenable: progress,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text('Settings',
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineMedium!
+                      .copyWith(fontWeight: FontWeight.w800)),
+            ),
+            const _Header('Reading'),
+            SwitchListTile(
+              title: const Text('Dark mode'),
+              value: progress.darkMode,
+              onChanged: progress.setDarkMode,
+            ),
+            ListTile(
+              title: const Text('Text size'),
+              subtitle: Slider(
+                min: 0.85,
+                max: 1.6,
+                divisions: 15,
+                value: progress.textScale,
+                label: '${(progress.textScale * 100).round()}%',
+                onChanged: progress.setTextScale,
+              ),
+            ),
+            ListTile(
+              title: const Text('Read-aloud speed'),
+              subtitle: StatefulBuilder(
+                builder: (context, setLocal) => Slider(
+                  min: 0.25,
+                  max: 0.8,
+                  divisions: 11,
+                  value: progress.speechRate,
+                  label: progress.speechRate.toStringAsFixed(2),
+                  onChanged: (v) {
+                    progress.setSpeechRate(v);
+                    setLocal(() {});
+                  },
+                ),
+              ),
+            ),
+            const _Header('About and legal'),
+            for (final page in LegalPage.all)
+              ListTile(
+                leading: Icon(page.icon),
+                title: Text(page.title),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => LegalScreen(page: page))),
+              ),
+            ListTile(
+              leading: const Icon(Icons.mail_outline),
+              title: const Text('Contact and copyright requests'),
+              subtitle: const Text(AppInfo.supportEmail),
+              onTap: () => launchUrl(Uri.parse('mailto:${AppInfo.supportEmail}')),
+            ),
+            const _Header('Your data'),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title: const Text('Delete my data'),
+              subtitle: const Text(
+                  'Removes bookmarks, saved books, streak and quiz results from this phone.'),
+              onTap: () => _confirmDelete(context),
+            ),
+            const SizedBox(height: 24),
+            const Center(child: Text('${AppInfo.name} · version 1.0.0')),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final progress = AppScope.of(context).progress;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Delete all your data?'),
+        content: const Text('This cannot be undone.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await progress.clearAll();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Your data was deleted.')));
+      }
+    }
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+        child: Text(text.toUpperCase(),
+            style: Theme.of(context).textTheme.labelMedium!.copyWith(
+                letterSpacing: 1.1,
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.w700)),
+      );
+}
+
+class LegalScreen extends StatelessWidget {
+  const LegalScreen({super.key, required this.page});
+  final LegalPage page;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(page.title)),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            for (final p in page.body.trim().split('\n\n'))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(p, style: const TextStyle(fontSize: 15, height: 1.5)),
+              ),
+          ],
+        ),
+      );
+}
